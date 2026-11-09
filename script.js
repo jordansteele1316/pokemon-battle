@@ -102,13 +102,32 @@ function displayBattle(pokemonOne, pokemonTwo) {
     pokemonContainer.appendChild(firstPokemon);
     pokemonContainer.appendChild(secondPokemon);
 
+    
     card.appendChild(heading);
     card.appendChild(pokemonContainer);
+
+    const removeButton = document.createElement("button");
+    removeButton.textContent = "Remove";
+    removeButton.className = "remove-button";
+
+    removeButton.addEventListener("click", function() {
+        card.remove();
+
+        battles = battles.filter(function(battle) {
+            return battle !== card;
+        });
+
+        updateBattleCount();
+    });
+
+    card.appendChild(removeButton);
 
     battleLog.appendChild(card);
 
     battles.push(card);
     updateBattleCount();
+    "remove button";
+
 }
 
 function updateBattleCount() {
@@ -172,5 +191,15 @@ battleForm.addEventListener("submit", async function(event) {
         message.textContent = "PokeAPI could not be reached.";
         console.error(error);
     }
+});
+
+clearAllButton.addEventListener("click", function() {
+    battles = [];
+
+    battleLog.textContent = "";
+
+    message.textContent = "";
+
+    updateBattleCount();
 });
 
