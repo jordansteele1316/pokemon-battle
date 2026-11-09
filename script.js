@@ -9,6 +9,118 @@ const clearAllButton = document.getElementById("clear-all");
 
 let battles = [];
 
+function getTotalStats(pokemon) {
+    let total = 0;
+
+    pokemon.stats.forEach(function(stat) {
+        total += stat.base_stat;
+    });
+
+    return total;
+}
+
+function getPokemonTypes(pokemon) {
+    let types = [];
+
+    pokemon.types.forEach(function(type) {
+        types.push(type.type.name);
+    });
+
+    return types.join(", ");
+}
+
+function createPokemonDisplay(pokemon, total, winner) {
+    const container = document.createElement("div");
+    container.className = "pokemon";
+
+    const image = document.createElement("img");
+    image.setAttribute("src", pokemon.sprites.front_default);
+    image.setAttribute("alt", pokemon.name);
+
+    const name = document.createElement("p");
+    name.className = "pokemon-name";
+    name.textContent = pokemon.name;
+
+    if (winner) {
+        name.style.color = "green";
+    }
+
+    const types = document.createElement("p");
+    types.textContent = "Types: " + getPokemonTypes(pokemon);
+
+    const stats = document.createElement("p");
+    stats.textContent = "Total Stats: " + total;
+
+    container.appendChild(image);
+    container.appendChild(name);
+    container.appendChild(types);
+    container.appendChild(stats);
+
+    return container;
+}
+
+function displayBattle(pokemonOne, pokemonTwo) {
+    const totalOne = getTotalStats(pokemonOne);
+    const totalTwo = getTotalStats(pokemonTwo);
+
+    let result;
+    let winnerOne = false;
+    let winnerTwo = false;
+
+    if (totalOne > totalTwo) {
+        result = pokemonOne.name + " wins!";
+        winnerOne = true;
+    } else if (totalTwo > totalOne) {
+        result = pokemonTwo.name + " wins!";
+        winnerTwo = true;
+    } else {
+        result = "It's a tie!";
+    }
+
+    const card = document.createElement("div");
+    card.className = "battle-card";
+
+    const heading = document.createElement("h3");
+    heading.className = "battle-result";
+    heading.textContent = result;
+
+    const pokemonContainer = document.createElement("div");
+    pokemonContainer.className = "pokemon-container";
+
+    const firstPokemon = createPokemonDisplay(
+        pokemonOne,
+        totalOne,
+        winnerOne
+    );
+
+    const secondPokemon = createPokemonDisplay(
+        pokemonTwo,
+        totalTwo,
+        winnerTwo
+    );
+
+    pokemonContainer.appendChild(firstPokemon);
+    pokemonContainer.appendChild(secondPokemon);
+
+    card.appendChild(heading);
+    card.appendChild(pokemonContainer);
+
+    battleLog.appendChild(card);
+
+    battles.push(card);
+    updateBattleCount();
+}
+
+function updateBattleCount() {
+    const count = battles.length;
+
+    if (count === 1) {
+        battleCount.textContent = count + " battle";
+    } else {
+        battleCount.textContent = count + " battles";
+    }
+}
+
 battleForm.addEventListener("submit", async function(event) {
     event.preventDefault();
 
@@ -52,13 +164,13 @@ battleForm.addEventListener("submit", async function(event) {
         const dataOne = await responseOne.json();
         const dataTwo = await responseTwo.json();
 
-        console.log(dataOne);
-        console.log(dataTwo);
+        displayBattle(dataOne, dataTwo);
 
-        console.log("Both Pokemon were found!");
+        message.textContent = "";
 
     } catch (error) {
         message.textContent = "PokeAPI could not be reached.";
         console.error(error);
     }
 });
+
